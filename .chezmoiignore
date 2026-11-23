@@ -16,3 +16,16 @@ packages/**
 .config/fish/conf.d/podman.fish
 {{ end }}
 
+{{ if ne .chezmoi.os "windows" }}
+.config/powershell
+.config/powershell/**
+{{ end }}
+
+
+{{ if eq .chezmoi.os "windows" }}
+# No fish or Ghostty on Windows
+.config/fish
+.config/fish/**
+.config/ghostty
+.config/ghostty/**
+{{ end }}

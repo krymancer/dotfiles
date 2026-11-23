@@ -7,6 +7,7 @@ Managed with [chezmoi](https://chezmoi.io) across:
 | rogue | macOS              |
 | judy  | Arch Linux         |
 | panam | Arch Linux         |
+| (any) | Windows            |
 
 ## Bootstrap a new machine
 
@@ -15,6 +16,8 @@ Managed with [chezmoi](https://chezmoi.io) across:
 brew install chezmoi
 # Arch Linux
 sudo pacman -S chezmoi
+# Windows (PowerShell)
+winget install twpayne.chezmoi
 
 chezmoi init --apply krymancer
 ```
@@ -23,7 +26,7 @@ Run it from a real terminal (or `ssh -t`): paru needs a TTY.
 
 `chezmoi apply` also:
 
-1. installs packages from `packages/` (`Brewfile` on macOS; on Arch Linux `arch.txt`, plus `arch-<hostname>.txt` if one exists),
+1. installs packages from `packages/` (`Brewfile` on macOS; on Arch Linux `arch.txt`, plus `arch-<hostname>.txt` if one exists; `windows.txt` via winget on Windows),
 2. runs `mise install` for everything in `~/.config/mise/config.toml`: runtimes and dev CLIs (node, bun, zig, wrangler, PostHog CLI, Sentry CLI),
 3. installs Claude Code, Codex, opencode, Cursor Agent, Grok, Railway (agents mode: CLI + skills + MCP) and, on Linux, Pi with their official installers if missing (they self-update),
 4. on Linux:
@@ -36,6 +39,8 @@ Run it from a real terminal (or `ssh -t`): paru needs a TTY.
 AI agents never credit themselves in commits or PRs: Claude Code (`attribution`) and Cursor Agent (`attribution.attributeCommitsToAgent/PRsToAgent`) are set by `modify_` scripts that only touch those keys. Codex, Grok, Pi, opencode and T3 Code add no co-author trailers.
 
 Neovim config lives in its own repo ([config.nvim](https://github.com/krymancer/config.nvim)) and is pulled in via `.chezmoiexternal.toml`.
+
+On Windows the scripts are PowerShell (`.chezmoiscripts/*.ps1.tmpl`; `.chezmoi.toml.tmpl` lets them run past the default execution policy). Only Claude Code is installed in step 3, there is no fish or Ghostty config, and Neovim's config goes to `%LOCALAPPDATA%\nvim`.
 
 ## Not in this repo (set up by hand)
 

@@ -1,5 +1,5 @@
 {{- $gh := "/usr/bin/gh" -}}
-{{- if eq .chezmoi.os "darwin" }}{{ $gh = "/opt/homebrew/bin/gh" }}{{ end -}}
+{{- if eq .chezmoi.os "darwin" }}{{ $gh = "/opt/homebrew/bin/gh" }}{{ else if eq .chezmoi.os "windows" }}{{ $gh = "gh" }}{{ end -}}
 [user]
 	name = Junior Nascimento
 	email = krymancer@protonmail.com
@@ -21,3 +21,7 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !{{ $gh }} auth git-credential
+{{- if eq .chezmoi.os "windows" }}
+[windows]
+	appendAtomically = false
+{{- end }}

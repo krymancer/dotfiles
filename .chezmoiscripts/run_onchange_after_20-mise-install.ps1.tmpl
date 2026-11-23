@@ -1,0 +1,9 @@
+{{ if eq .chezmoi.os "windows" -}}
+# mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+$ErrorActionPreference = 'Stop'
+# Pick up PATH entries added by winget earlier in this apply
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+  mise install
+}
+{{ end -}}

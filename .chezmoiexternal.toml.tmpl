@@ -1,0 +1,6 @@
+{{- $nvim := ".config/nvim" -}}
+{{- if eq .chezmoi.os "windows" }}{{ $nvim = "AppData/Local/nvim" }}{{ end -}}
+[{{ $nvim | quote }}]
+    type = "git-repo"
+    url = "https://github.com/krymancer/config.nvim.git"
+    refreshPeriod = "168h"

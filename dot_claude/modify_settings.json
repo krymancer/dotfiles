@@ -1,7 +1,11 @@
-#!/bin/sh
-# Claude Code: no "Co-Authored-By: Claude" in commits, no "Generated with Claude Code" in PRs.
-# Only these keys are managed; the rest of settings.json (plugins, permissions, ...) is kept.
-PATH="/opt/homebrew/bin:$PATH"
-input=$(cat)
-[ -n "$input" ] || input='{}'
-printf '%s' "$input" | jq '.attribution = {"commit": "", "pr": ""} | .includeCoAuthoredBy = false'
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+Claude Code: no "Co-Authored-By: Claude" in commits, no "Generated with Claude Code" in PRs.
+Only these keys are managed; the rest of settings.json (plugins, permissions, ...) is kept.
+A chezmoi template instead of a sh+jq script, so it also works on Windows.
+*/ -}}
+{{- $s := dict -}}
+{{- if trim .chezmoi.stdin -}}{{- $s = fromJson .chezmoi.stdin -}}{{- end -}}
+{{- $s = setValueAtPath "attribution" (dict "commit" "" "pr" "") $s -}}
+{{- $s = setValueAtPath "includeCoAuthoredBy" false $s -}}
+{{- toPrettyJson $s -}}
