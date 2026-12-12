@@ -6,8 +6,8 @@ description: Operate krymancer's homelab (Proxmox, k3s, ArgoCD, Traefik, Cloudfl
 # Homelab
 
 Repo: `{{ .fleet.infra_repo }}`, cloned at `{{ .fleet.infra_dir }}` (clone it there if missing).
-Pull first (`git -C {{ .fleet.infra_dir }} pull`). Its `AGENTS.md` is the reference for layout and
-patterns. This skill is the procedure.
+Check the working tree and fetch the latest main before editing. Read `AGENTS.md` if present.
+Use the current manifests in `k8s/` and the instructions in `terraform/README.md`.
 
 kubectl needs `KUBECONFIG=~/.kube/config-k3s` (fish sets it; on Windows set it yourself).
 There is one cluster: VM 220 on `alt`, at 192.168.0.20. It is live, so treat every change as production.
@@ -21,11 +21,10 @@ There is one cluster: VM 220 on `alt`, at 192.168.0.20. It is live, so treat eve
 4. Unreachable URL: check the ingress host, the `homelab-wildcard-tls` secret in the namespace
    (Reflector copies it there only if the namespace is in the reflector lists in
    `k8s/apps/cert-manager/wildcard-cert.yaml`), and the `lan-only` middleware.
-5. Metrics and probes: Grafana (`grafana.homelab.krymancer.dev`), Uptime Kuma.
+5. Check Grafana (`grafana.homelab.krymancer.dev`) and pod events for failed probes.
 
-Reading is fine. To fix something, change the repo and push (ArgoCD selfHeal reverts manual
-edits). The exception is a runtime action like `kubectl rollout restart` or deleting a stuck pod;
-say what you did.
+Reading is fine. To fix something, propose a change through Git (ArgoCD selfHeal reverts manual
+edits). Confirm disruptive runtime actions such as restarts or pod deletion with the user first.
 
 ## Add a service
 
@@ -38,7 +37,6 @@ Follow the pattern of an existing app of the same shape (e.g. `k8s/apps/compass`
 2. `k8s/argocd/apps/<app>.yaml`: Application pointing at that path (`CreateNamespace=true`).
 3. Add the namespace to both reflector lists in `k8s/apps/cert-manager/wildcard-cert.yaml`.
 4. DNS: add `192.168.0.20 <app>.homelab.krymancer.dev` to `k8s/apps/pihole/configmap.yaml`.
-   Optionally add a launcher entry in `k8s/apps/glance/configmap.yaml`.
 5. Secrets: commit a `*-secret.example.yaml`, never the real one. Create the real Secret with
    `kubectl` and tell the user which command to run if it needs a value only they have.
 6. Public exposure only through `k8s/apps/cloudflared/configmap.yaml`, and only if the user asks.
@@ -47,10 +45,11 @@ Follow the pattern of an existing app of the same shape (e.g. `k8s/apps/compass`
 
 One Proxmox host, `alt` (192.168.0.11). `terraform/README.md` is the reference: read it first.
 
-- Run it only from the LAN with the SSH agent loaded. The state lives on `hermes`.
+- Run only on the LAN with an SSH agent loaded. Never apply from a cloud agent.
+  Confirm the current state before planning. The README documents a NAS backup on `alt`.
+  Stop if state is missing, stale or does not include VM 220.
 - Always show `terraform plan` and get the user's OK before `apply`.
-- Stop if a plan replaces or destroys VM 220 (the cluster) or LXC 210 (hermes). Never
+- Stop if a plan replaces or destroys VM 220 (the cluster). Never
   `-replace` `proxmox_virtual_environment_vm.k3s`: that reinstalls it and destroys the cluster.
-- Keep `bootstrap = false` on the live guests (true overwrites hermes `authorized_keys` and re-runs
-  `tailscale up`).
+- Keep `bootstrap = false` on the live cluster. VM 300 is an optional GPU scaffold, disabled by default.
 - VM 230 (Librae runner) is not managed by Terraform.

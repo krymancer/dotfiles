@@ -33,8 +33,9 @@ Other tailnet nodes:
 {{- end }}
 
 Infra-as-code lives in `{{ $f.infra_repo }}` (cloned at `{{ $f.infra_dir }}`): Terraform for the
-Proxmox guests, and every k8s workload as an ArgoCD app-of-apps (`k8s/argocd/apps/*.yaml` →
-`k8s/apps/<app>/`). That repo's `AGENTS.md` has the details. Read it before changing infra.
+Proxmox guests, and Kubernetes workloads as an ArgoCD app-of-apps (`k8s/argocd/apps/*.yaml` →
+`k8s/apps/<app>/`). Read `terraform/README.md` for Proxmox and check the current manifests
+for Kubernetes. Follow repo-specific `AGENTS.md` instructions when present.
 
 - Services: `https://<app>.homelab.krymancer.dev` (wildcard cert, LAN/tailnet only).
   Public through Cloudflare Tunnel: only `grafana.krymancer.dev` and `argocd.krymancer.dev`.
@@ -46,11 +47,10 @@ Proxmox guests, and every k8s workload as an ArgoCD app-of-apps (`k8s/argocd/app
 - Dotfiles: chezmoi (`chezmoi cd` is the source repo). Before editing a file in `~`, check
   `chezmoi managed`: if it is managed, edit the source (`chezmoi edit <file>`) and `chezmoi apply`,
   or the next apply overwrites your change.
-- Packages: `packages/Brewfile` (macOS), `packages/arch.txt` + `arch-<host>.txt` (Arch),
-  `packages/windows.txt` (winget). Runtimes and dev CLIs: mise (`~/.config/mise/config.toml`),
+- Packages: `packages/Brewfile` (macOS), `packages/arch.txt` + `arch-<host>.txt` (Arch). Runtimes and dev CLIs: mise (`~/.config/mise/config.toml`),
   not `npm -g` or system packages.
 - Shell: fish on macOS/Linux, PowerShell on Windows.
-- Containers: rootless podman. `DOCKER_HOST` points at the podman socket; there is no Docker daemon.
+- Linux containers: rootless podman. `DOCKER_HOST` points at the podman socket; there is no Docker daemon.
 - Repos are cloned under `{{ $f.projects_dir }}/<repo>`.
 - Git: commits are SSH-signed. Never add AI attribution or `Co-Authored-By` trailers to commits or PRs.
 - Secrets never go into git (no `.env`, tokens, kubeconfigs, `terraform.tfvars`).

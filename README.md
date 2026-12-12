@@ -27,7 +27,7 @@ Run it from a real terminal (or `ssh -t`): paru needs a TTY.
 2. runs `mise install` for everything in `~/.config/mise/config.toml`: runtimes and dev CLIs (node, bun, zig, wrangler, PostHog CLI, Sentry CLI),
 3. installs Claude Code, Codex, opencode, Cursor Agent, Grok, Railway (agents mode: CLI + skills + MCP) and, on Linux, Pi with their official installers if missing (they self-update),
 4. on Linux:
-   - enables `sshd`, `tailscaled` and rootless podman (`podman.socket`), and lets the tailnet and the k3s/Termix box through `ufw`,
+   - enables `sshd`, `tailscaled` and rootless podman (`podman.socket`), and lets the tailnet and the k3s VM through `ufw`,
    - gives systemd user services a full PATH (`~/.config/environment.d/10-path.conf`) so T3 Code finds the provider CLIs and mise runtimes,
    - installs the T3 Code server (nightly) as a user service, with `t3-update.timer` pulling new nightlies every 3 hours,
    - logs into XFCE automatically (LightDM autologin) and runs x11vnc,
@@ -47,7 +47,7 @@ Every AI CLI gets the same global context about this fleet and the homelab, so a
 - `.chezmoitemplates/agents.md`: the text, rendered to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md` and, on Linux, `~/.pi/agent/AGENTS.md`.
 - `.chezmoitemplates/skill-homelab.md`: a `homelab` skill (debug an app, add a service, Terraform rules) for the same CLIs, loaded only when relevant.
 
-Repo-specific context lives in each repo's own `AGENTS.md` (e.g. the infra repo).
+For current infrastructure details, see [Terraform](https://github.com/krymancer/infra/blob/main/terraform/README.md) and the [Kubernetes manifests](https://github.com/krymancer/infra/tree/main/k8s).
 
 ## Not in this repo (set up by hand)
 
