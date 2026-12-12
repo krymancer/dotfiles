@@ -14,5 +14,8 @@ packages/**
 .config/containers
 .config/containers/**
 .config/fish/conf.d/podman.fish
-{{ end }}
 
+# Pi is only installed on Linux
+.pi
+.pi/**
+{{ end }}
