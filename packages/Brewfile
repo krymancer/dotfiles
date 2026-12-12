@@ -1,4 +1,3 @@
-tap "anomalyco/tap"
 tap "steipete/tap"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
@@ -36,13 +35,6 @@ brew "uv"
 brew "zoxide"
 # Menu bar usage monitor for Codex and Claude
 cask "steipete/tap/codexbar", trusted: true
-# Web browser
-cask "google-chrome"
-# Code editors
-cask "visual-studio-code"
-cask "cursor"
-# Local voice dictation
-cask "anomalyco/tap/hex"
 # Open-source cross-platform alternative to AirDrop
 cask "localsend"
 # Command-line client for Steam

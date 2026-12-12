@@ -41,3 +41,12 @@ if (Get-Command codex -ErrorAction SilentlyContinue) {
 if (Test-Path "$HOME\.kube\config-k3s") {
     $env:KUBECONFIG = "$HOME\.kube\config-k3s"
 }
+
+# Parse data only. Never evaluate the contents as PowerShell.
+if (Test-Path -LiteralPath "$HOME\.actual.env" -PathType Leaf) {
+    Get-Content -LiteralPath "$HOME\.actual.env" -Encoding UTF8 | ForEach-Object {
+        if ($_ -cmatch '^\s*(ACTUAL_[A-Za-z0-9_]+)=(.*)$') {
+            [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2].Trim([char[]]@(34, 39)), 'Process')
+        }
+    }
+}

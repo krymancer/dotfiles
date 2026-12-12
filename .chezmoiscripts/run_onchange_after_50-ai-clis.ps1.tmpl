@@ -2,11 +2,11 @@
 # AI coding CLIs on Windows. Only installs what's missing; each updates itself afterwards.
 # Claude Code, Codex, Cursor Agent and Grok have official PowerShell installers;
 # opencode and Railway don't, so they come from npm.
-$ErrorActionPreference = 'Continue'
+$ErrorActionPreference = 'Stop'
 $failed = @()
 
 function Update-Path {
-  $env:Path = "$HOME\.local\bin;$HOME\.grok\bin;$env:LOCALAPPDATA\mise\shims;" +
+  $env:Path = "$env:LOCALAPPDATA\cursor-agent;$HOME\.local\bin;$HOME\.grok\bin;$env:LOCALAPPDATA\mise\shims;" +
     [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 }
 function Test-Cmd($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
@@ -32,7 +32,7 @@ if (-not (Test-Cmd claude)) { Install-FromScript 'Claude Code' 'https://claude.a
 
 if (-not (Test-Cmd codex)) { Install-FromScript 'Codex' 'https://chatgpt.com/codex/install.ps1' }
 
-if (-not ((Test-Cmd cursor-agent) -or (Test-Path "$env:LOCALAPPDATA\cursor-agent"))) {
+if (-not (Test-Cmd cursor-agent)) {
   Install-FromScript 'Cursor Agent' 'https://cursor.com/install?win32=true'
 }
 
@@ -40,17 +40,23 @@ if (-not (Test-Cmd grok)) { Install-FromScript 'Grok' 'https://x.ai/cli/install.
 
 Update-Path
 if (Test-Cmd npm) {
+  $env:Path = "$(npm prefix -g);$env:Path"
   if (-not (Test-Cmd opencode)) { Install-Npm 'opencode' 'opencode-ai' }
   if (-not (Test-Cmd railway)) {
     Install-Npm 'Railway' '@railway/cli'
-    # Same as `install.sh --agents` on macOS/Linux: Railway skills + MCP for the detected agent CLIs
-    if (Test-Cmd railway) { railway setup agent -y }
+  }
+  if (Test-Cmd railway) {
+    railway setup agent -y
+    if ($LASTEXITCODE -ne 0) { $failed += 'Railway agent setup' }
   }
 } else {
   $failed += 'opencode', 'Railway'
   Write-Warning 'npm not found, skipping opencode and Railway (run chezmoi apply again after mise installs node)'
 }
 
+foreach ($cli in 'claude', 'codex', 'cursor-agent', 'grok', 'opencode', 'railway') {
+  if (-not (Test-Cmd $cli)) { $failed += $cli }
+}
 if ($failed) {
   Write-Warning "Failed to install: $($failed -join ', ')"
   exit 1
