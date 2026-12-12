@@ -1,0 +1,6 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Windows blocks unsigned scripts by default; let chezmoi run the .ps1 scripts in .chezmoiscripts
+[interpreters.ps1]
+    command = "powershell"
+    args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass"]
+{{- end }}

@@ -9,7 +9,7 @@ Repo: `{{ .fleet.infra_repo }}`, cloned at `{{ .fleet.infra_dir }}` (clone it th
 Check the working tree and fetch the latest main before editing. Read `AGENTS.md` if present.
 Use the current manifests in `k8s/` and the instructions in `terraform/README.md`.
 
-kubectl needs `KUBECONFIG=~/.kube/config-k3s` (fish sets it; on Windows set it yourself).
+kubectl needs `KUBECONFIG=~/.kube/config-k3s` (fish and the managed PowerShell profile set it when present).
 There is one cluster: VM 220 on `alt`, at 192.168.0.20. It is live, so treat every change as production.
 
 ## Debug a service

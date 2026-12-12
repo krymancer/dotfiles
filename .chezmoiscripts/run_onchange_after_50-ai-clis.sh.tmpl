@@ -1,3 +1,4 @@
+{{ if ne .chezmoi.os "windows" -}}
 #!/bin/bash
 # AI coding CLIs (Claude Code, Codex, opencode, Cursor, Grok, Pi) via their official installers;
 # each updates itself afterwards.
@@ -39,3 +40,4 @@ fi
 if [ ! -x "$HOME/.railway/bin/railway" ]; then
   curl -fsSL https://railway.com/install.sh | SHELL=/bin/sh sh -s -- --agents -y
 fi
+{{ end -}}

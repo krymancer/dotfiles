@@ -7,6 +7,7 @@ Managed with [chezmoi](https://chezmoi.io) across:
 | rogue | macOS              |
 | judy  | Arch Linux         |
 | panam | Arch Linux         |
+| aurore | Windows 11         |
 
 ## Bootstrap a new machine
 
@@ -15,6 +16,11 @@ Managed with [chezmoi](https://chezmoi.io) across:
 brew install chezmoi
 # Arch Linux
 sudo pacman -S chezmoi
+# Windows (PowerShell)
+winget install --id Git.Git -e
+winget install --id GitHub.cli -e
+winget install --id twpayne.chezmoi -e
+# Reopen PowerShell to refresh PATH
 
 chezmoi init --apply krymancer
 ```
@@ -23,9 +29,9 @@ Run it from a real terminal (or `ssh -t`): paru needs a TTY.
 
 `chezmoi apply` also:
 
-1. installs packages from `packages/` (`Brewfile` on macOS; on Arch Linux `arch.txt`, plus `arch-<hostname>.txt` if one exists),
+1. installs packages from `packages/` (`Brewfile` on macOS; on Arch Linux `arch.txt`, plus `arch-<hostname>.txt` if one exists; `windows.txt` via winget on Windows),
 2. runs `mise install` for everything in `~/.config/mise/config.toml`: runtimes and dev CLIs (node, bun, zig, wrangler, PostHog CLI, Sentry CLI),
-3. installs Claude Code, Codex, opencode, Cursor Agent, Grok, Railway (agents mode: CLI + skills + MCP) and, on Linux, Pi with their official installers if missing (they self-update),
+3. installs Claude Code, Codex, opencode, Cursor Agent, Grok, Railway (agents mode: CLI + skills + MCP) and, on Linux, Pi if missing,
 4. on Linux:
    - enables `sshd`, `tailscaled` and rootless podman (`podman.socket`), and lets the tailnet and the k3s VM through `ufw`,
    - gives systemd user services a full PATH (`~/.config/environment.d/10-path.conf`) so T3 Code finds the provider CLIs and mise runtimes,
@@ -37,7 +43,15 @@ AI agents never credit themselves in commits or PRs: Claude Code (`attribution`)
 
 T3 Code telemetry is off everywhere (`T3CODE_TELEMETRY_ENABLED=false`): `~/.config/environment.d/20-t3code.conf` for the Linux user service, `~/.config/fish/conf.d/t3code.fish` for the macOS app (it imports the login shell's environment), and a user environment variable on Windows.
 
-Neovim config lives in its own repo ([config.nvim](https://github.com/krymancer/config.nvim)) and is pulled in via `.chezmoiexternal.toml`.
+Neovim config lives in its own repo ([config.nvim](https://github.com/krymancer/config.nvim)) and is pulled in via `.chezmoiexternal.toml.tmpl`.
+
+## Windows
+
+Use PowerShell with App Installer (winget). Chezmoi runs the bootstrap scripts with a process-local execution policy override. Winget installs the packages in `packages/windows.txt`. Hex uses its own setup program. Claude Code, Codex, Cursor Agent and Grok use PowerShell installers. npm installs opencode and Railway.
+
+New PowerShell 7 and Windows PowerShell profiles load `~/.config/powershell/profile.ps1`. If you already have a profile, add the line printed by chezmoi. Restart PowerShell after setup. The profile loads optional `ACTUAL_*=value` entries from `~/.actual.env` and selects `~/.kube/config-k3s` when present. Keep both files outside git.
+
+Neovim uses `%LOCALAPPDATA%\nvim`. Fish, Ghostty and Pi are skipped. Run `chezmoi apply` again after fixing any reported installer errors.
 
 ## AI agent context
 

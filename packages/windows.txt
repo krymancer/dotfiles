@@ -1,0 +1,33 @@
+# winget package IDs for Windows machines.
+# Installed with: winget install --id <id> -e (skipped if already installed)
+# gh and chezmoi are installed by hand first, see README.
+
+# shell & CLI
+Microsoft.PowerShell
+Git.Git
+sharkdp.bat
+eza-community.eza
+junegunn.fzf
+jqlang.jq
+Casey.Just
+Neovim.Neovim
+BurntSushi.ripgrep.MSVC
+Starship.Starship
+ajeetdsouza.zoxide
+
+# runtimes & languages
+jdx.mise
+astral-sh.uv
+Typst.Typst
+
+# infra
+Kubernetes.kubectl
+Tailscale.Tailscale
+
+# desktop
+LocalSend.LocalSend
+Google.Chrome
+Microsoft.VisualStudioCode
+Anysphere.Cursor
+# T3 Code desktop app (macOS uses the nightly cask; winget only has stable)
+T3Tools.T3Code

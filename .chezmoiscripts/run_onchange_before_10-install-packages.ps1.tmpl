@@ -1,0 +1,33 @@
+{{ if eq .chezmoi.os "windows" -}}
+# windows.txt hash: {{ include "packages/windows.txt" | sha256sum }}
+$ErrorActionPreference = 'Stop'
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+  Write-Error 'winget is missing, install "App Installer" from the Microsoft Store first'
+  exit 1
+}
+$ids = Get-Content {{ joinPath .chezmoi.sourceDir "packages/windows.txt" | squote }} |
+  ForEach-Object { ($_ -replace '#.*', '').Trim() } |
+  Where-Object { $_ }
+$failed = @()
+foreach ($id in $ids) {
+  winget list --id $id -e --accept-source-agreements --disable-interactivity *> $null
+  if ($LASTEXITCODE -eq 0) { continue }
+  Write-Host "Installing $id"
+  winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+  if ($LASTEXITCODE -ne 0) { $failed += $id; Write-Warning "winget install $id failed (exit $LASTEXITCODE)" }
+}
+
+# Hex (local voice dictation, https://github.com/anomalyco/hex): no winget package,
+# so use its official installer (Inno Setup). It updates itself afterwards.
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+if (-not (Get-Command hex -ErrorAction SilentlyContinue)) {
+  Write-Host 'Installing Hex'
+  $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+  $setup = Join-Path $env:TEMP 'HexSetup.exe'
+  Invoke-WebRequest "https://anoma.ly/hex/download/windows-$arch-setup" -OutFile $setup -UseBasicParsing
+  $installer = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+  if ($installer.ExitCode -ne 0) { $failed += 'Hex' }
+  Remove-Item $setup -ErrorAction SilentlyContinue
+}
+if ($failed) { throw "Installation failed for: $($failed -join ', ')" }
+{{ end -}}

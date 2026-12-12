@@ -47,7 +47,8 @@ for Kubernetes. Follow repo-specific `AGENTS.md` instructions when present.
 - Dotfiles: chezmoi (`chezmoi cd` is the source repo). Before editing a file in `~`, check
   `chezmoi managed`: if it is managed, edit the source (`chezmoi edit <file>`) and `chezmoi apply`,
   or the next apply overwrites your change.
-- Packages: `packages/Brewfile` (macOS), `packages/arch.txt` + `arch-<host>.txt` (Arch). Runtimes and dev CLIs: mise (`~/.config/mise/config.toml`),
+- Packages: `packages/Brewfile` (macOS), `packages/arch.txt` + `arch-<host>.txt` (Arch),
+  `packages/windows.txt` (Windows). Runtimes and dev CLIs: mise (`~/.config/mise/config.toml`),
   not `npm -g` or system packages.
 - Shell: fish on macOS/Linux, PowerShell on Windows.
 - Linux containers: rootless podman. `DOCKER_HOST` points at the podman socket; there is no Docker daemon.

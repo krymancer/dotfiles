@@ -19,3 +19,13 @@ packages/**
 .pi
 .pi/**
 {{ end }}
+
+{{ if eq .chezmoi.os "windows" }}
+.config/fish
+.config/fish/**
+.config/ghostty
+.config/ghostty/**
+{{ else }}
+.config/powershell
+.config/powershell/**
+{{ end }}
