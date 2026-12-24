@@ -1,6 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
 Claude Code: no "Co-Authored-By: Claude" in commits, no "Generated with Claude Code" in PRs.
+Transcripts are kept for at least a year (Claude Code deletes them after 30 days by default).
 Only these keys are managed; the rest of settings.json (plugins, permissions, ...) is kept.
 A chezmoi template instead of a sh+jq script, so it also works on Windows.
 */ -}}
@@ -8,4 +9,5 @@ A chezmoi template instead of a sh+jq script, so it also works on Windows.
 {{- if trim .chezmoi.stdin -}}{{- $s = fromJson .chezmoi.stdin -}}{{- end -}}
 {{- $s = setValueAtPath "attribution" (dict "commit" "" "pr" "") $s -}}
 {{- $s = setValueAtPath "includeCoAuthoredBy" false $s -}}
+{{- $s = setValueAtPath "cleanupPeriodDays" (max 365 (int (dig "cleanupPeriodDays" 0 $s))) $s -}}
 {{- toPrettyJson $s -}}
