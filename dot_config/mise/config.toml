@@ -5,7 +5,7 @@ zig = "latest"
 
 # Dev CLIs (mise keeps npm tools independent of the node version)
 "npm:wrangler" = "latest"
-"npm:@posthog/cli" = "latest"
+"npm:hog" = "latest"
 sentry-cli = "latest"
 
 [settings]
