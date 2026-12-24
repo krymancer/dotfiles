@@ -9,13 +9,26 @@ You are on **{{ $me }}** ({{ .chezmoi.os }}/{{ .chezmoi.arch }}).
 
 ## Fleet
 
-| Host | OS | Role |
-|------|----|------|
+| Host | OS | CPUs / RAM | Role |
+|------|----|------------|------|
 {{- range $f.workstations }}
-| {{ .name }}{{ if eq .name $me }} (this machine){{ end }} | {{ .os }} | {{ .role }} |
+| {{ .name }}{{ if eq .name $me }} (this machine){{ end }} | {{ .os }} | {{ .compute }} | {{ .role }} |
 {{- end }}
 
 All of them are on my Tailscale tailnet (MagicDNS): `ssh <host>` works from any of them.
+
+### Sharing the machines
+
+Several agents often work on the same machine at once, and memory runs out first.
+
+- Before a heavy job (a full test suite or build, a browser, a database container, several subagents), check the
+  load average and available memory. If load is above the CPU count or less than 3 GB is available, don't start it
+  there: wait, or use an idle workstation over `ssh`.
+- Don't trust timings from a loaded machine. Give the load average next to any timing you report.
+- On Linux, `/tmp` is a RAM disk. Put clones, worktrees, `node_modules` and build output on disk
+  (`~/.t3/worktrees` or `/var/tmp`).
+- When you finish, stop the containers and dev servers you started and remove your temporary copies. Leave other
+  agents' alone.
 
 ## Homelab
 

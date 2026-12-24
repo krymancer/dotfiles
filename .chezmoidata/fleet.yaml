@@ -12,15 +12,19 @@ fleet:
   workstations:
     - name: rogue
       os: macOS
+      compute: 10 CPUs, 24 GB
       role: laptop
     - name: judy
       os: Arch Linux
+      compute: 12 CPUs, 16 GB
       role: always-on laptop (never sleeps, XFCE autologin + x11vnc, T3 Code server)
     - name: panam
       os: Arch Linux
+      compute: 16 CPUs, 16 GB
       role: always-on laptop (never sleeps, XFCE autologin + x11vnc, T3 Code server)
     - name: aurore
       os: Windows 11
+      compute: 12 CPUs, 32 GB
       role: desktop, PowerShell (no fish)
 
   # Homelab (details in the infra repo: terraform/README.md, k8s/)
