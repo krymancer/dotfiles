@@ -35,7 +35,7 @@ Run it from a real terminal (or `ssh -t`): paru needs a TTY.
 4. on Linux:
    - enables `sshd`, `tailscaled` and rootless podman (`podman.socket`), and lets the tailnet and the k3s VM through `ufw`,
    - gives systemd user services a full PATH (`~/.config/environment.d/10-path.conf`) so T3 Code finds the provider CLIs and mise runtimes,
-   - installs the T3 Code server (nightly) as a user service, with `t3-update.timer` pulling new nightlies every 3 hours,
+   - installs the T3 Code server (nightly) as a user service, with `t3-update.timer` checking for new nightlies every 3 hours (`t3-update-when-idle` waits until no thread is working, because an update restarts the server),
    - logs into XFCE automatically (LightDM autologin) and runs x11vnc,
    - never sleeps (sleep targets masked, lid switch ignored) and stops charging at 80%, since these are always-on, plugged-in laptops.
 

@@ -1,7 +1,8 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
 # T3 Code server (nightly) as a user service. t3 writes and manages t3code.service
-# itself; t3-update.timer keeps it on the latest nightly.
+# itself; t3-update.timer keeps it on the latest nightly, updating only while no
+# thread is working.
 set -euo pipefail
 
 if ! systemctl --user cat t3code.service >/dev/null 2>&1; then

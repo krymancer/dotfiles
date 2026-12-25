@@ -1,8 +1,8 @@
 [Unit]
-Description=Update T3 Code to the latest nightly
+Description=Update T3 Code to the latest nightly once no thread is working
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/t3 update --channel nightly --yes
+ExecStart=%h/.local/bin/t3-update-when-idle
