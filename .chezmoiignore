@@ -13,7 +13,8 @@ packages/**
 .config/environment.d/**
 .config/containers
 .config/containers/**
-.local/bin/t3-update-when-idle
+.local
+.local/**
 .config/fish/conf.d/podman.fish
 
 # Pi is only installed on Linux
