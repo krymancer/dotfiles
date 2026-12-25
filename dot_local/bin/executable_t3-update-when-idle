@@ -1,0 +1,80 @@
+#!/bin/bash
+# Update T3 Code to the latest nightly, but only while no thread is working: the
+# update restarts the server, which cuts off running agents. Run by t3-update.service.
+#
+#   t3-update-when-idle           wait for the threads to finish, then update
+#   t3-update-when-idle --check   say whether T3 Code is idle, change nothing
+#
+# If T3's state can't be read (say, a nightly changed its database), it does not
+# update and the service fails, so it shows up in `systemctl --user --failed`.
+set -uo pipefail
+
+t3=$HOME/.local/bin/t3
+db="file:${T3CODE_HOME:-$HOME/.t3}/userdata/statev2.sqlite?mode=ro"
+max_wait=$((160 * 60)) # stop before t3-update.timer fires again, 3 hours later
+active="'queued','preparing','starting','running','waiting'"
+
+query() { sqlite3 -cmd '.timeout 5000' "$db" "$1" </dev/null; }
+
+# Sets $why. Returns 0 = idle, 1 = busy, 2 = can't tell.
+no_active_runs() {
+  local n
+  n=$(query "select count(*) from orchestration_v2_projection_runs r
+    join orchestration_v2_projection_threads t using (thread_id)
+    where r.status in ($active) and t.deleted_at is null and t.archived_at is null;") &&
+    [[ $n =~ ^[0-9]+$ ]] || { why="can't read T3's database"; return 2; }
+  [ "$n" -eq 0 ] || { why="$n active runs"; return 1; }
+}
+
+is_idle() {
+  local projects project busy
+  why="T3 Code is not running"
+  systemctl --user is-active --quiet t3code.service || return 0
+
+  no_active_runs || return
+  # A thread can also be between runs, waiting for a background task. Only t3 knows that.
+  projects=$(query "select distinct project_id from orchestration_v2_projection_threads
+    where deleted_at is null and archived_at is null;") || { why="can't list projects"; return 2; }
+  while IFS= read -r project; do
+    [ -n "$project" ] || continue
+    busy=$("$t3" thread list --project "$project" --json </dev/null 2>/dev/null | jq -rn "input |
+      if type != \"array\" then error(\"not a list\") else
+        [.[] | select((.status | IN(${active//\'/\"})) or ((.pendingBackgroundTasks // []) | length > 0)) | \"\\(.status): \\(.title)\"]
+        | first // empty
+      end" 2>/dev/null) || { why="can't list the threads of project $project"; return 2; }
+    [ -z "$busy" ] || { why="busy thread, $busy"; return 1; }
+  done <<<"$projects"
+  no_active_runs || return # one may have started meanwhile
+  why="no thread is working"
+}
+
+if [ "${1:-}" = --check ]; then
+  is_idle; state=$?
+  echo "$why"
+  exit "$state"
+fi
+
+last=
+idle=0
+while :; do
+  is_idle; state=$?
+  # Idle twice in a row, so a short gap between two runs doesn't count
+  if [ "$state" -eq 0 ]; then
+    idle=$((idle + 1))
+    [ "$idle" -ge 2 ] && break
+    sleep 20
+    continue
+  fi
+  idle=0
+  [ "$why" = "$last" ] || echo "Not updating yet: $why"
+  last=$why
+  if [ "$SECONDS" -ge "$max_wait" ]; then
+    echo "Giving up until the next timer run: $why"
+    [ "$state" -eq 1 ] && exit 0
+    exit 1
+  fi
+  sleep 60
+done
+
+echo "Updating: $why"
+exec "$t3" update --channel nightly --yes
